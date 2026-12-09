@@ -169,6 +169,29 @@ describe('ORDERS', () => {
         done()
       })
     })
+
+    it('Invokes the callback when one is passed', (done) => {
+      let orderId = 'order_sometestId'
+
+      let param = {
+        "payment_method": "upi"
+      }
+
+      mocker.mock({
+        url: `/orders/${orderId}/fulfillment`,
+        method: 'POST'
+      })
+
+      rzpInstance.orders.editFulfillment(orderId, param, (err, response) => {
+        assert.equal(err, null, 'No error is passed to the callback')
+        assert.equal(
+          response.__JUST_FOR_TESTS__.url,
+          `/v1/orders/${orderId}/fulfillment`,
+          'Response is passed to the callback'
+        )
+        done()
+      })
+    })
   })
 
   describe('Fetch order\'s payments', () => {
