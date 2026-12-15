@@ -40,7 +40,14 @@ interface IWorkloadAuthConfig {
     /** 'aws' (POC), 'gcp' / 'kubernetes' (stubs), or a function returning the assertion. */
     source: 'aws' | 'gcp' | 'kubernetes' | ((ctx: { audience: string; jkt: string }) => Promise<string> | string);
     /**
-     * Required for source 'aws': call STS GetWebIdentityToken, e.g. with @aws-sdk/client-sts
+     * Source 'aws' calls STS GetWebIdentityToken itself through the optional peer dependency
+     * @aws-sdk/client-sts (install it). Region: awsRegion, AWS_REGION, AWS_DEFAULT_REGION, else the AWS SDK default.
+     */
+    awsRegion?: string;
+    /** Optional pre-built @aws-sdk/client-sts STSClient (custom credentials or config); must have send(). */
+    awsStsClient?: { send(command: unknown): Promise<{ WebIdentityToken?: string }> };
+    /**
+     * Optional override for source 'aws': do the GetWebIdentityToken call yourself, e.g.
      * GetWebIdentityTokenCommand({ Audience: [audience], SigningAlgorithm: signingAlgorithm,
      * DurationSeconds: durationSeconds, Tags: tags }), and return WebIdentityToken.
      */

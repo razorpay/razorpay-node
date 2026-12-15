@@ -91,28 +91,40 @@ No key secret: the SDK gets a short-lived AWS identity token, exchanges it at
 renews it at about two-thirds of its lifetime, and signs each request with an
 in-memory sender key (RS256 by default; never written to disk). Needs Node.js 16+.
 
-```js
-const { STSClient, GetWebIdentityTokenCommand } = require('@aws-sdk/client-sts') // your dependency, not the SDK's
-const sts = new STSClient({ region: process.env.AWS_REGION }) // regional STS endpoint
+```bash
+npm install razorpay @aws-sdk/client-sts   # client-sts is an optional peer dependency, needed only for source 'aws'
+```
 
+```js
 const instance = new Razorpay({
   auth: {
     type: 'workload',
     clientId: '<client id>',
     mode: 'test',
     scopes: ['orders_create', 'orders_read'],
-    source: 'aws',
-    // Called with audience https://auth.razorpay.com, RS256, 60 s, and the tag rzp_jkt=<sender key thumbprint>.
-    awsGetWebIdentityToken: async ({ audience, signingAlgorithm, durationSeconds, tags }) =>
-      (await sts.send(new GetWebIdentityTokenCommand({
-        Audience: [audience], SigningAlgorithm: signingAlgorithm, DurationSeconds: durationSeconds, Tags: tags
-      }))).WebIdentityToken
+    source: 'aws'
   }
 })
 ```
 
+With `source: 'aws'` the SDK calls STS `GetWebIdentityToken` (audience `https://auth.razorpay.com`, RS256,
+60 s, tag `rzp_jkt=<sender key thumbprint>`) on the regional STS endpoint, using the AWS SDK's default
+credential chain. Region: `awsRegion`, else `AWS_REGION` / `AWS_DEFAULT_REGION`, else the AWS shared config.
 The IAM role needs `sts:GetWebIdentityToken` and `sts:TagGetWebIdentityToken`, with outbound identity
-federation enabled for the account. Options: `accountId` (connected apps), `algorithm: 'ES256'`,
+federation enabled for the account. If `@aws-sdk/client-sts` is not installed, the constructor throws a
+`TokenSourceError` saying so; key/secret users do not need it.
+
+Overrides: `awsStsClient` (your own `STSClient`, e.g. custom credentials), or `awsGetWebIdentityToken`
+(do the call yourself):
+
+```js
+awsGetWebIdentityToken: async ({ audience, signingAlgorithm, durationSeconds, tags }) =>
+  (await sts.send(new GetWebIdentityTokenCommand({
+    Audience: [audience], SigningAlgorithm: signingAlgorithm, DurationSeconds: durationSeconds, Tags: tags
+  }))).WebIdentityToken
+```
+
+Other options: `accountId` (connected apps), `algorithm: 'ES256'`,
 `contentHashes: true` (adds `rzp_bh` / `rzp_qh` body and query hashes to each proof). `source` may also be
 a function returning the assertion; `'gcp'` and `'kubernetes'` are stubs.
 

@@ -71,8 +71,85 @@ describeKeyless('Keyless: token sources', () => {
   })
 
   describe('aws', () => {
-    it('needs an injected GetWebIdentityToken call', () => {
-      assert.throws(() => S.resolveTokenSource('aws', {}), /awsGetWebIdentityToken/)
+    describe('built-in @aws-sdk/client-sts call', () => {
+      let sends, clients, envRegion, envDefault
+      class FakeCommand { constructor(input) { this.input = input } }
+      function fakeSts(reply = { WebIdentityToken: ASSERTION }) {
+        return {
+          GetWebIdentityTokenCommand: FakeCommand,
+          STSClient: class {
+            constructor(cfg) { this.cfg = cfg; clients.push(cfg) }
+            async send(cmd) { sends.push(cmd); if (reply instanceof Error) throw reply; return reply }
+          }
+        }
+      }
+      beforeEach(() => {
+        sends = []; clients = []
+        envRegion = process.env.AWS_REGION; envDefault = process.env.AWS_DEFAULT_REGION
+        delete process.env.AWS_REGION; delete process.env.AWS_DEFAULT_REGION
+      })
+      afterEach(() => {
+        S._setAwsStsLoader()
+        if (envRegion === undefined) delete process.env.AWS_REGION; else process.env.AWS_REGION = envRegion
+        if (envDefault === undefined) delete process.env.AWS_DEFAULT_REGION; else process.env.AWS_DEFAULT_REGION = envDefault
+      })
+
+      it('sends GetWebIdentityTokenCommand with audience, RS256, 60 s and the rzp_jkt tag', async () => {
+        S._setAwsStsLoader(() => fakeSts())
+        process.env.AWS_REGION = 'ap-south-1'
+        const src = S.resolveTokenSource('aws', {})
+        assert.equal(await src({ jkt: 'JKT123' }), ASSERTION)
+        assert.deepEqual(clients, [{ region: 'ap-south-1' }])
+        assert.instanceOf(sends[0], FakeCommand)
+        assert.deepEqual(sends[0].input, {
+          Audience: ['https://auth.razorpay.com'], SigningAlgorithm: 'RS256', DurationSeconds: 60,
+          Tags: [{ Key: 'rzp_jkt', Value: 'JKT123' }]
+        })
+        await src({ jkt: 'JKT456' })
+        assert.equal(clients.length, 1, 'client is created once and reused')
+        assert.deepEqual(sends[1].input.Tags, [{ Key: 'rzp_jkt', Value: 'JKT456' }])
+      })
+
+      it('takes region from auth.awsRegion over AWS_REGION, then AWS_DEFAULT_REGION, else lets the AWS SDK resolve it', async () => {
+        S._setAwsStsLoader(() => fakeSts())
+        process.env.AWS_REGION = 'us-east-1'
+        await S.resolveTokenSource('aws', { awsRegion: 'ap-southeast-1' })({ jkt: 'J' })
+        delete process.env.AWS_REGION
+        process.env.AWS_DEFAULT_REGION = 'eu-west-1'
+        await S.resolveTokenSource('aws', {})({ jkt: 'J' })
+        delete process.env.AWS_DEFAULT_REGION
+        await S.resolveTokenSource('aws', {})({ jkt: 'J' })
+        assert.deepEqual(clients, [{ region: 'ap-southeast-1' }, { region: 'eu-west-1' }, {}])
+      })
+
+      it('uses a caller-supplied awsStsClient', async () => {
+        S._setAwsStsLoader(() => fakeSts())
+        const mine = { send: async (cmd) => { sends.push(cmd); return { WebIdentityToken: ASSERTION } } }
+        assert.equal(await S.resolveTokenSource('aws', { awsStsClient: mine })({ jkt: 'J' }), ASSERTION)
+        assert.equal(clients.length, 0)
+        assert.instanceOf(sends[0], FakeCommand)
+      })
+
+      it('maps STS errors without leaking details, and rejects an empty token', async () => {
+        const e = new Error(ASSERTION); e.name = 'OutboundWebIdentityFederationDisabledException'
+        S._setAwsStsLoader(() => fakeSts(e))
+        await rejects(S.resolveTokenSource('aws', {})({ jkt: 'J' }), /aws token source failed: OutboundWebIdentityFederationDisabledException/)
+        S._setAwsStsLoader(() => fakeSts({}))
+        await rejects(S.resolveTokenSource('aws', {})({ jkt: 'J' }), /aws token source returned no usable assertion/)
+      })
+
+      it('throws a clear error when @aws-sdk/client-sts is missing or too old', () => {
+        S._setAwsStsLoader(() => { const err = new Error("Cannot find module '@aws-sdk/client-sts'"); err.code = 'MODULE_NOT_FOUND'; throw err })
+        assert.throws(() => S.resolveTokenSource('aws', {}), /optional peer dependency @aws-sdk\/client-sts: npm install @aws-sdk\/client-sts/)
+        S._setAwsStsLoader(() => ({ STSClient: class {} }))
+        assert.throws(() => S.resolveTokenSource('aws', {}), /no GetWebIdentityTokenCommand/)
+      })
+
+      it('does not load the AWS SDK when an override function is given', () => {
+        S._setAwsStsLoader(() => { throw new Error('must not load') })
+        S.resolveTokenSource('aws', { awsGetWebIdentityToken: async () => ASSERTION })
+        assert.throws(() => S.resolveTokenSource('aws', { awsGetWebIdentityToken: 'x' }), /must be a function/)
+      })
     })
 
     it('asks for audience https://auth.razorpay.com, RS256, 60 s, tagged with the pod key thumbprint', async () => {
