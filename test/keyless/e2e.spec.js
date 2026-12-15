@@ -16,7 +16,7 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
 
   function reset() {
     Object.assign(state, {
-      exchangeCalls: 0, apiCalls: [], apiSkewS: 0, apiFailNext: null, contentHashes: false,
+      exchangeCalls: 0, stsCalls: 0, apiCalls: [], apiSkewS: 0, apiFailNext: null, contentHashes: false,
       exchangeJtis: new Map(), apiJtis: new Map()
     })
   }
@@ -30,7 +30,7 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
       const verdict = R.verifyProof({ method: req.method, url, body }, proof, { now: Math.floor(Date.now() / 1000), seenJtis: state.exchangeJtis })
       if (req.url !== '/v3/token' || !verdict.ok) return sendJson(res, 400, { error: 'invalid_dpop_proof', rzp_code: `EXCH_PROOF_${verdict.reason}` })
       const form = new URLSearchParams(body.toString())
-      if (form.get('grant_type') !== 'client_credentials' || form.get('client_assertion') !== 'aws.web.identity') {
+      if (form.get('grant_type') !== 'client_credentials' || !/^aws\.web\.identity\d+$/.test(form.get('client_assertion'))) {
         return sendJson(res, 401, { error: 'invalid_client' })
       }
       state.exchangeCalls++
@@ -50,7 +50,8 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
 
     api = await listen(async (req, res) => {
       const body = await readBody(req)
-      const url = `${api.baseUrl}${req.url}`
+      // As Edge builds it: https + Host header + raw request target
+      const url = `https://${req.headers.host}${req.url}`
       const auth = req.headers.authorization || ''
       const token = auth.startsWith('DPoP ') ? auth.slice(5) : null
       const now = Math.floor(Date.now() / 1000) + state.apiSkewS
@@ -86,7 +87,7 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
         source: 'aws',
         awsGetWebIdentityToken: async ({ tags }) => {
           assert.equal(tags[0].Key, 'rzp_jkt')
-          return { WebIdentityToken: 'aws.web.identity' }
+          return { WebIdentityToken: `aws.web.identity${++state.stsCalls}` }
         },
         mode: 'test',
         scopes: ['orders_read', 'orders_create'],
@@ -106,7 +107,7 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
     const [h, p] = call.proof[0].split('.').slice(0, 2).map((x) => JSON.parse(Buffer.from(x, 'base64url').toString()))
     assert.equal(h.alg, 'RS256')
     assert.deepEqual(Object.keys(p), ['htm', 'htu', 'iat', 'jti', 'ath'])
-    assert.equal(p.htu, `${api.baseUrl}/v1/orders`)
+    assert.equal(p.htu, `https://${api.baseUrl.slice('http://'.length)}/v1/orders`)
     assert.equal(call.verdict.check, 6, 'checks 1-5 passed')
   })
 

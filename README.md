@@ -128,6 +128,103 @@ Other options: `accountId` (connected apps), `algorithm: 'ES256'`,
 `contentHashes: true` (adds `rzp_bh` / `rzp_qh` body and query hashes to each proof). `source` may also be
 a function returning the assertion; `'gcp'` and `'kubernetes'` are stubs.
 
+`accountId` is sent as `account_id`, which the exchange does not accept yet (`invalid_request`); leave it
+unset for now. `exchangeUrl` must normalise to the exchange's configured `htu` (`KEYLESS_TOKEN_HTU`, default
+`https://auth.razorpay.com/v3/token`). For API requests the proof's `htu` is always `https://` + host (as
+sent in `Host`, default port dropped) + path, which is what Edge checks, also for a custom `apiUrl`.
+
+### IAM policy (source `aws`)
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["sts:GetWebIdentityToken", "sts:TagGetWebIdentityToken"],
+    "Resource": "*",
+    "Condition": {
+      "ForAllValues:StringEquals": {
+        "sts:IdentityTokenAudience": "https://auth.razorpay.com",
+        "aws:TagKeys": ["rzp_jkt"]
+      },
+      "Null": { "sts:IdentityTokenAudience": "false" },
+      "NumericLessThanEquals": { "sts:DurationSeconds": 60 }
+    }
+  }]
+}
+```
+
+Outbound identity federation is off by default; enable it for the account first. The SDK asks for a 60 s
+RS256 token with audience `https://auth.razorpay.com` and the single tag `rzp_jkt` (the sender key thumbprint).
+
+### EKS (IRSA)
+
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payments-api
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::<account-id>:role/razorpay-keyless   # role with the policy above
+---
+# Deployment pod spec
+spec:
+  serviceAccountName: payments-api
+  containers:
+    - name: app
+      env:
+        - { name: AWS_REGION, value: ap-south-1 }   # GetWebIdentityToken is regional-only
+```
+
+The AWS SDK picks up the IRSA web identity credentials on its own; no Razorpay secret is mounted.
+
+### Errors and retries
+
+Keyless failures reject with `Razorpay.KeylessError` (`instanceof` works). It has `status` (also
+`statusCode`), `source` (`'token_source'`, `'exchange'` or `'edge'`), `code`, `reason`, `retryable`, and
+`error` (Razorpay's `{ code, description, source, step, reason, metadata }`). Other API errors keep the usual
+`{ statusCode, error }` shape.
+
+```js
+try {
+  await instance.orders.create({ amount: 50000, currency: 'INR' })
+} catch (err) {
+  if (err instanceof Razorpay.KeylessError && err.reason === 'identity_suspended') { /* alert, stop */ }
+  else if (err instanceof Razorpay.KeylessError && err.retryable) { /* retry later */ }
+  else throw err
+}
+```
+
+What the SDK does itself: the credential is renewed in the background at about two-thirds of its lifetime
+(minus up to 5% jitter), one exchange at a time; on a failed renewal the current credential is used until it
+expires. Exchange `temporarily_unavailable` (503), 5xx and STS throttling are retried with backoff (a fresh AWS
+token on every attempt; a token that already got a credential is never sent again). A 401 `dpop_clock_skew`
+is retried once after taking the offset from the `Date` header (offsets above 5 minutes are ignored: fix the
+host clock). Nothing else is retried; API calls, writes in particular, are never retried by the SDK.
+
+| `source` / `reason` | Status | Meaning | What to do |
+| --- | --- | --- | --- |
+| edge `identity_suspended` | 401 | The workload identity is not active (suspended, revoked, wrong client) | Not retryable. Check the identity in the Dashboard |
+| edge `ip_not_allowed` | 401 | Caller IP is outside the identity's IP allow-list | Not retryable. Fix the egress IP or the allow-list |
+| edge `scope_not_allowed` | 403 | The API is not open to DPoP tokens | Not retryable. Use only supported APIs |
+| edge `dpop_required` | 401 | The route needs a DPoP token | Check nothing strips the `DPoP` / `Authorization` headers |
+| edge `dpop_clock_skew` | 401 | Proof time outside 60 s, still after one retry | Sync the host clock (NTP) |
+| edge `dpop_htm_htu_mismatch` | 401 | Proof URL differs from what Edge saw | Proxy rewriting host or path; check `apiUrl` |
+| edge `dpop_replay`, `dpop_binding_mismatch`, `dpop_malformed`, `dpop_invalid_signature`, `dpop_content_mismatch` | 401 | Proof refused | Not retryable as is; report with the request id |
+| edge, `code: SERVER_ERROR`, `reason: null` | 503 | Edge's replay or client store is down | Retryable. See below for writes |
+| exchange `invalid_client` | 401 | Identity token refused (audience, role, tag, allow-list, IP) | Check IAM policy, client id, `mode` |
+| exchange `invalid_dpop_proof` | 400 | Exchange proof refused (often clock) | Sync the clock |
+| exchange `invalid_scope` / `invalid_request` | 400 | Scopes not granted / malformed request | Fix `scopes` / options |
+| exchange `temporarily_unavailable` | 503 | Exchange dependency down | Retryable; already retried with backoff |
+| token_source `token_source_throttled` | 503 | STS throttling outlasted the retries | Retryable |
+| token_source `token_source_error`, `assertion_reused` | 500 | STS / token source failed | Check IAM, region, `@aws-sdk/client-sts` |
+
+**Writes and 503.** Edge records every write's proof to block replays. If that store is unavailable, a write
+(`POST`, `PUT`, `PATCH`, `DELETE`) without an `Idempotency-Key` header is refused with 503 `SERVER_ERROR`
+("Retry with an Idempotency-Key header") while reads continue. The SDK does not invent idempotency keys and
+does not retry writes; the Razorpay APIs in this SDK do not take an `Idempotency-Key` header today, so treat
+such a 503 as "not executed" and retry the write from your own code once the service recovers.
+
 ## Supported Resources
 - [Account](documents/account.md)
 

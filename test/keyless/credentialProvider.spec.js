@@ -45,6 +45,9 @@ function fakeExchange({ lifetime = 300 } = {}) {
   return ex
 }
 
+// The exchange makes assertions single use, so every call returns a new one.
+let assertionCounter = 0
+
 function provider(ex, extra = {}) {
   const clock = { t: 1765432100000 }
   const sleeps = []
@@ -53,7 +56,7 @@ function provider(ex, extra = {}) {
     mode: 'test',
     scopes: ['orders_read', 'orders_create'],
     algorithm: 'ES256',
-    tokenSource: async () => 'aws.assertion.jwt',
+    tokenSource: async () => `aws.assertion.${++assertionCounter}`,
     httpClient: ex.httpClient,
     now: () => clock.t,
     sleep: async (ms) => { sleeps.push(ms) },
@@ -145,7 +148,7 @@ describeKeyless('Keyless: credential provider', () => {
     try { await b.p.getCredential(); assert.fail('expected') } catch (e) {
       assert.equal(e.statusCode, 401)
       assert.equal(e.rzpCode, 'EXCH_ASSERTION_AUDIENCE')
-      assert.notInclude(e.message, 'aws.assertion.jwt')
+      assert.notInclude(e.message, 'aws.assertion')
     }
     assert.equal(ex2.calls.length, 1)
 
@@ -197,5 +200,86 @@ describeKeyless('Keyless: credential provider', () => {
     try { await p.getCredential(); assert.fail('expected') } catch (e) { assert.match(e.message, /razorpay_account_id/) }
     ex.queue.push({ access_token: fakeAccessToken({ cnf: { jkt: 'someone-else' } }), token_type: 'DPoP', expires_in: 300 })
     try { await p.getCredential(); assert.fail('expected') } catch (e) { assert.match(e.message, /cnf.jkt/) }
+  })
+
+  it('renewal time is 2/3 of the lifetime minus up to 5% jitter', async () => {
+    const ex = fakeExchange({ lifetime: 300 })
+    const { p, clock } = provider(ex, { random: () => 1 }) // full jitter: 200 s - 15 s = 185 s
+    await p.getCredential()
+    clock.t += 184 * 1000
+    await p.getCredential()
+    await new Promise((r) => setTimeout(r, 5))
+    assert.equal(ex.calls.length, 1, 'not before 185 s')
+    clock.t += 2 * 1000
+    await p.getCredential()
+    await new Promise((r) => setTimeout(r, 5))
+    assert.equal(ex.calls.length, 2, 'renewed by 186 s')
+    const ex2 = fakeExchange({ lifetime: 300 })
+    const b = provider(ex2, { random: () => 0 })
+    const e = await b.p.getCredential()
+    assert.equal(e.renewAt - b.clock.t, 200000)
+  })
+
+  it('STS ThrottlingException: retried with a longer backoff, not treated as an outage', async () => {
+    const S = require('../../lib/keyless/tokenSources')
+    const throttle = () => { const e = new Error('Rate exceeded'); e.name = 'ThrottlingException'; return e }
+    let n = 0
+    const src = S.awsSource({ awsGetWebIdentityToken: async () => { if (++n <= 2) throw throttle(); return `aws.tok${n}` } })
+    const ex = fakeExchange()
+    const { p, sleeps } = provider(ex, { tokenSource: src })
+    const cred = await p.getCredential()
+    assert.ok(cred.accessToken)
+    assert.equal(ex.calls.length, 1, 'no exchange was spent on the throttled attempts')
+    assert.deepEqual(sleeps, [500, 1000], 'throttle backoff starts at 1 s (half jitter with random 0)')
+
+    // Throttled for longer than one renewal: the current credential keeps being served.
+    const ex2 = fakeExchange({ lifetime: 300 })
+    let throttled = false
+    let m = 0
+    const b = provider(ex2, { maxAttempts: 2, tokenSource: S.awsSource({ awsGetWebIdentityToken: async () => { if (throttled) throw throttle(); return `aws.t${++m}` } }) })
+    const first = await b.p.getCredential()
+    throttled = true
+    b.clock.t += 210 * 1000
+    assert.equal((await b.p.getCredential()).accessToken, first.accessToken)
+    await new Promise((r) => setTimeout(r, 5))
+    assert.equal((await b.p.getCredential()).accessToken, first.accessToken)
+    const k = b.p.cacheKey(b.p.senderKey())
+    const entry = b.p._cache.get(k)
+    assert.equal(entry.failures, 1)
+    assert.isAtLeast(entry.nextAttemptAt - b.clock.t, 500, 'renewal cool-down after a throttled refresh')
+
+    // Throttling surfaces as a typed, retryable error once nothing valid is left.
+    b.clock.t += 100 * 1000
+    try { await b.p.getCredential(); assert.fail('expected') } catch (e) {
+      assert.equal(e.name, 'KeylessError')
+      assert.equal(e.reason, 'token_source_throttled')
+      assert.isTrue(e.retryable)
+      assert.equal(e.source, 'token_source')
+    }
+  })
+
+  it('a non-throttling STS error is not retried', async () => {
+    const S = require('../../lib/keyless/tokenSources')
+    const ex = fakeExchange()
+    const { p, sleeps } = provider(ex, { tokenSource: S.awsSource({ awsGetWebIdentityToken: async () => { const e = new Error('x'); e.name = 'AccessDenied'; throw e } }) })
+    try { await p.getCredential(); assert.fail('expected') } catch (e) {
+      assert.equal(e.reason, 'token_source_error')
+      assert.isFalse(e.retryable)
+      assert.match(e.message, /AccessDenied/)
+    }
+    assert.deepEqual(sleeps, [])
+    assert.equal(ex.calls.length, 0)
+  })
+
+  it('clock offset from the Date header is bounded to +/- 5 minutes', () => {
+    const { p, clock } = provider(fakeExchange())
+    assert.isTrue(p.adjustClock(new Date(clock.t + 4 * 60000).toUTCString()))
+    assert.equal(p.clockOffsetMs, 4 * 60000)
+    assert.isFalse(p.adjustClock(new Date(clock.t + 6 * 60000).toUTCString()))
+    assert.isFalse(p.adjustClock(new Date(clock.t - 60 * 60000).toUTCString()))
+    assert.equal(p.clockOffsetMs, 4 * 60000, 'unchanged by an out-of-bounds Date')
+    assert.isFalse(p.adjustClock('not a date'))
+    const q = provider(fakeExchange(), { maxClockOffsetMs: 60000 }).p
+    assert.isFalse(q.adjustClock(new Date(clock.t + 120000).toUTCString()))
   })
 })

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (pre-release, not for npm `latest`)
+feat: Keyless API access (preview): `auth: { type: 'workload', ... }` with OIDC workload identity (AWS STS `GetWebIdentityToken`) and DPoP-bound temporary credentials. Node.js 16+; `@aws-sdk/client-sts` is an optional peer dependency. key_id/key_secret and oauthToken behaviour is unchanged.
+- `Razorpay.KeylessError` (`status`, `source`, `code`, `reason`, `retryable`, `error`) for token source, exchange and Edge refusals (`identity_suspended`, `ip_not_allowed`, `scope_not_allowed`, `dpop_*`, 503).
+- Background renewal at ~2/3 of the lifetime with jitter, single flight, current credential kept until expiry on failure; exchange 503 / STS throttling retried with backoff and a fresh AWS token per attempt.
+- One retry on 401 `dpop_clock_skew` (exact `error.reason`), clock offset from `Date` bounded to 5 minutes.
+- API proof `htu` built as Edge does (`https` + Host + raw path), also for custom `apiUrl` ports.
+
 ## 2.9.8 - 2026-07-15
 chore: Bump `axios` from `^1.6.8` to `^1.18.1` to pick up upstream security fixes
 chore: Migrate build toolchain from Babel 6 to Babel 7 (`@babel/cli`, `@babel/core`, `@babel/preset-env`, `@babel/register`); resolves critical `babel-traverse@6.26.0` advisory GHSA-67hx-6x53-jw92. Dev-only change, no runtime impact.
