@@ -31,7 +31,10 @@
   ],
   "mocha": {
     "recursive": true,
-    "full-trace": true
+    "full-trace": true,
+    "ignore": [
+      "test/fixtures/**"
+    ]
   },
   "license": "MIT",
   "devDependencies": {

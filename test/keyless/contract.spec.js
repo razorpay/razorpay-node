@@ -333,7 +333,12 @@ describeKeyless('Keyless contract: Edge (jwt-x dpop)', function () {
 
   it('htu equals what Edge builds: https + Host header + raw path, custom ports included', async () => {
     const port = api.baseUrl.split(':').pop()
-    for (const base of [api.baseUrl, `http://LOCALHOST:${port}`]) {
+    const bases = [api.baseUrl]
+    // An upper-case Host header, when localhost reaches the IPv4-only fake API
+    // (Node 17+ may resolve it to ::1 first; the static cases below cover case).
+    const { address } = await require('dns').promises.lookup('localhost')
+    if (address === '127.0.0.1') bases.push(`http://LOCALHOST:${port}`)
+    for (const base of bases) {
       const { rzp } = keylessClient(base)
       state.calls = []
       await rzp.orders.all({ count: 1 })
