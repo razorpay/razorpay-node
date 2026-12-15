@@ -87,7 +87,8 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
     before(async function () {
       this.timeout(20000)
       R = await loadReference()
-      keys.ES256 = [new SenderKey({ alg: 'ES256' }), new SenderKey({ alg: 'ES256' })]
+      // ES256 is not an SDK algorithm (D4): these test-only keys sign the proofs every verifier must refuse
+      keys.ES256 = [es256TestKey(), es256TestKey()]
       keys.RS256 = [new SenderKey({ alg: 'RS256' }), new SenderKey({ alg: 'RS256' })]
     })
 
@@ -95,6 +96,18 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
     const applyOverrides = (obj, over = {}) => {
       for (const [k, v] of Object.entries(over)) { if (v === null) delete obj[k]; else obj[k] = v }
       return obj
+    }
+
+    // Test-only ES256 signer with the SenderKey shape (the SDK itself signs RS256 only).
+    function es256TestKey() {
+      const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' })
+      const publicJwk = D.publicJwkFor(publicKey.export({ format: 'jwk' }))
+      return {
+        alg: 'ES256',
+        publicJwk,
+        thumbprint: D.jwkThumbprint(publicJwk),
+        sign: (input) => crypto.sign('sha256', Buffer.from(input), { key: privateKey, dsaEncoding: 'ieee-p1363' })
+      }
     }
 
     function rawToDer(raw) {
@@ -148,10 +161,10 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
       return c.deliver === 'none' ? undefined : c.deliver === 'twice' ? [jws, jws] : jws
     }
 
-    it('every case gives the expected verdict for ES256 and RS256', () => {
+    it('every case gives the expected verdict under its algs (RS256; ES256 refused at check 1)', () => {
       let runs = 0
       for (const c of V.cases) {
-        for (const alg of c.algs || ['ES256', 'RS256']) {
+        for (const alg of c.algs || V.algs) {
           runs++
           const name = `${alg}/${c.name}`
           const [main, other] = keys[alg]
@@ -164,7 +177,8 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
             now: V.now,
             seenJtis: new Map(),
             accessToken: resource ? (v.access_token || V.access_token) : undefined,
-            cnfJkt: resource ? (v.cnf === 'other' ? other : main).thumbprint : undefined
+            cnfJkt: resource ? (v.cnf === 'other' ? other : main).thumbprint : undefined,
+            contentHashes: c.content_hashes === undefined ? true : c.content_hashes
           }
           const proof = makeProof(c, alg, signed, V.now + ((c.sign && c.sign.iat_offset) || 0), jti)
           let res = R.verifyProof(req, proof, opts)
@@ -185,7 +199,7 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
 
     it('createProof (contentHashes on) is accepted for every valid_* case', () => {
       for (const c of V.cases.filter((x) => x.name.startsWith('valid_'))) {
-        for (const alg of ['ES256', 'RS256']) {
+        for (const alg of ['RS256']) {
           const key = keys[alg][0]
           const request = resolveRequest(c.request)
           const resource = c.resource !== false
@@ -202,7 +216,8 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
             now: V.now,
             seenJtis: new Map(),
             accessToken: resource ? V.access_token : undefined,
-            cnfJkt: resource ? key.thumbprint : undefined
+            cnfJkt: resource ? key.thumbprint : undefined,
+            contentHashes: true
           })
           assert.deepEqual(res, { ok: true }, `${alg}/${c.name}`)
         }
@@ -213,15 +228,18 @@ describeKeyless('Keyless: shared DPoP vectors', () => {
       const proof = D.createProof({ key: keys.RS256[0], method: 'GET', url: 'https://api.razorpay.com/v1/orders?count=1', iat: V.now, accessToken: V.access_token, body: '' })
       const claims = JSON.parse(Buffer.from(proof.split('.')[1], 'base64url').toString())
       assert.deepEqual(Object.keys(claims), ['htm', 'htu', 'iat', 'jti', 'ath'])
-      // reference.mjs (spec/dpop, not yet updated for D2) still requires rzp_* on resource
-      // requests, so checks 1-5 pass and it stops at check 6.
+      // the reference verifier has the content-hash option off by default (D2): accepted
       const res = R.verifyProof({ method: 'GET', url: 'https://api.razorpay.com/v1/orders?count=1', body: '' }, proof,
         { now: V.now, seenJtis: new Map(), accessToken: V.access_token, cnfJkt: keys.RS256[0].thumbprint })
-      assert.deepEqual(res, { ok: false, check: 6, reason: 'dpop_content_mismatch' })
+      assert.deepEqual(res, { ok: true })
+      // with the option on, checks 1-5 pass and it stops at check 6
+      const on = R.verifyProof({ method: 'GET', url: 'https://api.razorpay.com/v1/orders?count=1', body: '' }, proof,
+        { now: V.now, seenJtis: new Map(), accessToken: V.access_token, cnfJkt: keys.RS256[0].thumbprint, contentHashes: true })
+      assert.deepEqual(on, { ok: false, check: 6, reason: 'dpop_content_mismatch' })
     })
 
     it('token request proof has no ath and no content hashes', () => {
-      const proof = D.createProof({ key: keys.ES256[0], method: 'POST', url: 'https://auth.razorpay.com/v3/token', iat: V.now })
+      const proof = D.createProof({ key: keys.RS256[0], method: 'POST', url: 'https://auth.razorpay.com/v3/token', iat: V.now })
       const claims = JSON.parse(Buffer.from(proof.split('.')[1], 'base64url').toString())
       assert.deepEqual(Object.keys(claims), ['htm', 'htu', 'iat', 'jti'])
       assert.equal(claims.htu, 'https://auth.razorpay.com/v3/token')

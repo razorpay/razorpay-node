@@ -55,7 +55,7 @@ function provider(ex, extra = {}) {
     clientId: 'Kq3mN8xYt2PwLd',
     mode: 'test',
     scopes: ['orders_read', 'orders_create'],
-    algorithm: 'ES256',
+    algorithm: 'RS256',
     tokenSource: async () => `aws.assertion.${++assertionCounter}`,
     httpClient: ex.httpClient,
     now: () => clock.t,
@@ -66,6 +66,15 @@ function provider(ex, extra = {}) {
 }
 
 describeKeyless('Keyless: credential provider', () => {
+  it('accepts only RS256 as the sender key algorithm (ES256 is refused by every verifier)', () => {
+    const base = { clientId: 'Kq3mN8xYt2PwLd', mode: 'test', tokenSource: async () => 'a' }
+    assert.equal(new CredentialProvider(base).algorithm, 'RS256')
+    assert.equal(new CredentialProvider(Object.assign({}, base, { algorithm: 'RS256' })).algorithm, 'RS256')
+    for (const algorithm of ['ES256', 'HS256', 'none', '']) {
+      assert.throws(() => new CredentialProvider(Object.assign({}, base, { algorithm })), /RS256/)
+    }
+  })
+
   it('POSTs /v3/token with the spec form fields and a token-request DPoP proof', async () => {
     const R = await loadReference()
     const ex = fakeExchange()

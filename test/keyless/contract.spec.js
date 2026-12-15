@@ -33,7 +33,7 @@ const EXCHANGE_ERRORS = {
 const exchangeErrorBody = (error) => ({ error, error_description: EXCHANGE_ERRORS[error][1] })
 const exchangeErrorHeaders = (error) => Object.assign(
   { 'cache-control': 'no-store', pragma: 'no-cache' },
-  EXCHANGE_ERRORS[error][0] === 401 ? { 'www-authenticate': `DPoP error="${error}", algs="RS256 ES256"` } : {})
+  EXCHANGE_ERRORS[error][0] === 401 ? { 'www-authenticate': `DPoP error="${error}", algs="RS256"` } : {})
 
 // ---- Edge response.lua DESCRIPTIONS + http-signature-auth error_body ----
 const EDGE_DESCRIPTIONS = {
@@ -52,10 +52,10 @@ const EDGE_DESCRIPTIONS = {
 const edgeBody = (reason) => ({
   error: { code: 'BAD_REQUEST_ERROR', description: EDGE_DESCRIPTIONS[reason], source: 'NA', step: 'NA', reason, metadata: {} }
 })
-const EDGE_WWW_AUTHENTICATE = 'DPoP algs="ES256 RS256"'
+const EDGE_WWW_AUTHENTICATE = 'DPoP algs="RS256"'
 const EDGE_503_CLIENT_STORE = { error: { code: 'SERVER_ERROR', description: 'The service is temporarily unavailable' } }
 const EDGE_503_REPLAY_STORE = {
-  error: { code: 'SERVER_ERROR', description: 'The service is temporarily unavailable. Retry with an Idempotency-Key header.' }
+  error: { code: 'SERVER_ERROR', description: 'The service is temporarily unavailable' }
 }
 
 // Edge htu.lua from_request("https", Host, request_uri), origin-form only.
@@ -109,7 +109,7 @@ function makeProvider(ex, extra = {}) {
     clientId: 'Kq3mN8xYt2PwLd',
     mode: 'test',
     scopes: ['orders_read', 'orders_create'],
-    algorithm: 'ES256',
+    algorithm: 'RS256',
     tokenSource: async () => { const a = `h.aws${++n}.s`; assertions.push(a); return a },
     httpClient: ex.httpClient,
     now: () => clock.t,
@@ -231,7 +231,7 @@ describeKeyless('Keyless contract: Edge (jwt-x dpop)', function () {
     const ex = exchangeClient([])
     let n = 0
     const provider = new CredentialProvider({
-      clientId: 'Kq3mN8xYt2PwLd', mode: 'test', scopes: ['orders_read'], algorithm: 'ES256',
+      clientId: 'Kq3mN8xYt2PwLd', mode: 'test', scopes: ['orders_read'], algorithm: 'RS256',
       tokenSource: async () => `h.edge${++n}.s`, httpClient: ex.httpClient
     })
     const rzp = new Razorpay({ key_id: 'placeholder' })

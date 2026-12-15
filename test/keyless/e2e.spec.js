@@ -60,11 +60,10 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
       state.apiCalls.push(call)
       if (!token) return sendJson(res, 401, { error: { code: 'BAD_REQUEST_ERROR', reason: 'no_dpop' } })
       const v = R.verifyProof({ method: req.method, url, body }, call.proof, {
-        now, seenJtis: state.apiJtis, accessToken: token, cnfJkt: decodePayload(token).cnf.jkt
+        now, seenJtis: state.apiJtis, accessToken: token, cnfJkt: decodePayload(token).cnf.jkt,
+        contentHashes: state.contentHashes === true
       })
-      // contentHashes off (default, D2): reference.mjs still runs check 6, so a
-      // proof that passed checks 1-5 stops there; accept exactly that.
-      const ok = v.ok || (!state.contentHashes && v.check === 6)
+      const ok = v.ok
       call.verdict = v
       if (!ok) return sendJson(res, 401, { error: { code: 'BAD_REQUEST_ERROR', description: 'proof rejected', reason: v.reason } }, dateHeader)
       if (state.apiFailNext) {
@@ -108,12 +107,12 @@ describeKeyless('Keyless: end to end against fake exchange and API', function ()
     assert.equal(h.alg, 'RS256')
     assert.deepEqual(Object.keys(p), ['htm', 'htu', 'iat', 'jti', 'ath'])
     assert.equal(p.htu, `https://${api.baseUrl.slice('http://'.length)}/v1/orders`)
-    assert.equal(call.verdict.check, 6, 'checks 1-5 passed')
+    assert.deepEqual(call.verdict, { ok: true }, 'content hashes off (D2): the proof passes')
   })
 
   it('contentHashes: true sends rzp_bh/rzp_qh over the exact bytes; reference accepts fully', async () => {
     state.contentHashes = true
-    const rzp = client({ contentHashes: true, algorithm: 'ES256' })
+    const rzp = client({ contentHashes: true, algorithm: 'RS256' })
     await rzp.orders.create({ amount: 50000, currency: 'INR', receipt: 'r-1', notes: { reason: 'रिफंड ✓' } })
     await rzp.orders.all({ count: 1 })
     assert.deepEqual(state.apiCalls.map((c) => c.verdict), [{ ok: true }, { ok: true }])

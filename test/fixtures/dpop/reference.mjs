@@ -3,7 +3,8 @@
 import { createHash, createPublicKey, sign as cryptoSign, verify as cryptoVerify, timingSafeEqual } from "node:crypto";
 
 // [profile decision] constants, one place each.
-export const ALLOWED_ALGS = ["ES256", "RS256"];
+// RS256 only (design D4). ES256 and every other alg are refused at check 1 (dpop_malformed).
+export const ALLOWED_ALGS = ["RS256"];
 export const TYP = "dpop+jwt";
 export const CLOCK_SKEW_S = 60;
 export const JTI_TTL_S = 120;
@@ -117,9 +118,8 @@ export function signingInput(header, claims) {
   return `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(claims))}`;
 }
 
-// ES256: raw R || S (64 bytes, ieee-p1363). RS256: RSASSA-PKCS1-v1_5 with SHA-256.
+// RS256: RSASSA-PKCS1-v1_5 with SHA-256. The only proof algorithm (D4).
 export function signBytes(alg, privateKey, input) {
-  if (alg === "ES256") return cryptoSign("sha256", Buffer.from(input), { key: privateKey, dsaEncoding: "ieee-p1363" });
   if (alg === "RS256") return cryptoSign("sha256", Buffer.from(input), privateKey);
   throw new Error(`alg not allowed: ${alg}`);
 }
@@ -150,17 +150,13 @@ function parseJsonObject(bytes) {
 function importJwkFor(alg, jwk) {
   if (!jwk || typeof jwk !== "object" || Array.isArray(jwk)) return null;
   if (PRIVATE_MEMBERS.some((m) => m in jwk)) return null;
-  if (alg === "ES256") {
-    if (jwk.kty !== "EC" || jwk.crv !== "P-256") return null;
-    const x = b64urlDecodeStrict(jwk.x), y = b64urlDecodeStrict(jwk.y);
-    if (!x || !y || x.length !== 32 || y.length !== 32) return null;
-  } else if (alg === "RS256") {
+  if (alg === "RS256") {
     if (jwk.kty !== "RSA" || jwk.e !== "AQAB") return null;
     const n = b64urlDecodeStrict(jwk.n);
     if (!n || n.length === 0 || n[0] === 0 || n.length * 8 < RSA_MIN_BITS) return null;
   } else return null;
   try {
-    return createPublicKey({ key: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, n: jwk.n, e: jwk.e }, format: "jwk" });
+    return createPublicKey({ key: { kty: jwk.kty, n: jwk.n, e: jwk.e }, format: "jwk" });
   } catch { return null; }
 }
 
@@ -171,7 +167,7 @@ const isB64urlOf = (s, len, bytes) => typeof s === "string" && s.length === len 
 // opts: { accessToken?, cnfJkt?, now, seenJtis: Map, clientId? }
 //   accessToken present => resource request (checks 5 and 6 apply in full).
 //   seenJtis maps `${clientId}|${jti}` -> time seen; clientId defaults to the proof's jkt.
-export function verifyProof(request, proofJws, { accessToken, cnfJkt, now, seenJtis, clientId } = {}) {
+export function verifyProof(request, proofJws, { accessToken, cnfJkt, now, seenJtis, clientId, contentHashes = false } = {}) {
   // 1. structure
   if (Array.isArray(proofJws)) {
     if (proofJws.length !== 1) return fail(1);
@@ -197,8 +193,7 @@ export function verifyProof(request, proofJws, { accessToken, cnfJkt, now, seenJ
   const input = Buffer.from(`${parts[0]}.${parts[1]}`);
   let sigOk = false;
   try {
-    if (header.alg === "ES256") sigOk = sig.length === 64 && cryptoVerify("sha256", input, { key, dsaEncoding: "ieee-p1363" }, sig);
-    else sigOk = cryptoVerify("sha256", input, key, sig);
+    sigOk = cryptoVerify("sha256", input, key, sig);
   } catch { sigOk = false; }
   if (!sigOk) return fail(2);
 
@@ -222,8 +217,11 @@ export function verifyProof(request, proofJws, { accessToken, cnfJkt, now, seenJ
   // 6. content hashes: required on resource requests; on a token request checked only if present
   const qh = hashB64url(rawQuery(request.url));
   const bh = hashB64url(request.body ?? "");
-  if (resource || "rzp_qh" in claims) if (!safeEqual(claims.rzp_qh, qh)) return fail(6);
-  if (resource || "rzp_bh" in claims) if (!safeEqual(claims.rzp_bh, bh)) return fail(6);
+  // Check 6 only when the content-hash option is on (profile D2, default off).
+  if (contentHashes) {
+    if (resource || "rzp_qh" in claims) if (!safeEqual(claims.rzp_qh, qh)) return fail(6);
+    if (resource || "rzp_bh" in claims) if (!safeEqual(claims.rzp_bh, bh)) return fail(6);
+  }
 
   // 7. replay (writes only); record only after every check passed
   if (WRITE_METHODS.includes(request.method)) {

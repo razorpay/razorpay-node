@@ -89,7 +89,7 @@ instance.payments.all(
 No key secret: the SDK gets a short-lived AWS identity token, exchanges it at
 `POST https://auth.razorpay.com/v3/token` for a 5-15 minute DPoP-bound credential,
 renews it at about two-thirds of its lifetime, and signs each request with an
-in-memory sender key (RS256 by default; never written to disk). Needs Node.js 16+.
+in-memory RS256 sender key (the only DPoP algorithm Razorpay accepts; never written to disk; key generation takes tens of ms at start-up and each proof about 1 ms of RSA signing). Needs Node.js 16+.
 
 ```bash
 npm install razorpay @aws-sdk/client-sts   # client-sts is an optional peer dependency, needed only for source 'aws'
@@ -124,7 +124,7 @@ awsGetWebIdentityToken: async ({ audience, signingAlgorithm, durationSeconds, ta
   }))).WebIdentityToken
 ```
 
-Other options: `accountId` (connected apps), `algorithm: 'ES256'`,
+Other options: `accountId` (connected apps),
 `contentHashes: true` (adds `rzp_bh` / `rzp_qh` body and query hashes to each proof). `source` may also be
 a function returning the assertion; `'gcp'` and `'kubernetes'` are stubs.
 
@@ -219,11 +219,10 @@ host clock). Nothing else is retried; API calls, writes in particular, are never
 | token_source `token_source_throttled` | 503 | STS throttling outlasted the retries | Retryable |
 | token_source `token_source_error`, `assertion_reused` | 500 | STS / token source failed | Check IAM, region, `@aws-sdk/client-sts` |
 
-**Writes and 503.** Edge records every write's proof to block replays. If that store is unavailable, a write
-(`POST`, `PUT`, `PATCH`, `DELETE`) without an `Idempotency-Key` header is refused with 503 `SERVER_ERROR`
-("Retry with an Idempotency-Key header") while reads continue. The SDK does not invent idempotency keys and
-does not retry writes; the Razorpay APIs in this SDK do not take an `Idempotency-Key` header today, so treat
-such a 503 as "not executed" and retry the write from your own code once the service recovers.
+**Writes and 503.** Edge records every write's proof to block replays. If that store is unavailable, every
+write (`POST`, `PUT`, `PATCH`, `DELETE`) is refused with 503 `SERVER_ERROR` ("The service is temporarily
+unavailable"), with or without an `Idempotency-Key` header, while reads continue. The write was not executed.
+The SDK does not retry writes: retry it from your own code once the service recovers.
 
 ## Supported Resources
 - [Account](documents/account.md)

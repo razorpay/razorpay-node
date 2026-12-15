@@ -56,8 +56,8 @@ interface IWorkloadAuthConfig {
         tags: { Key: string; Value: string }[];
     }) => Promise<string | { WebIdentityToken?: string }>;
     tokenPath?: string;
-    /** Sender key algorithm. Default RS256. */
-    algorithm?: 'RS256' | 'ES256';
+    /** Sender key algorithm. RS256 is the only one Razorpay accepts. */
+    algorithm?: 'RS256';
     /** Add rzp_bh / rzp_qh to every proof. Default false. */
     contentHashes?: boolean;
     /** Default https://auth.razorpay.com/v3/token. Must normalise to the exchange's KEYLESS_TOKEN_HTU. */
@@ -107,7 +107,7 @@ declare class KeylessError extends Error {
         reason?: string | null;
         metadata?: Record<string, unknown>;
     };
-    /** Edge only: the WWW-Authenticate header (DPoP algs="ES256 RS256"). */
+    /** Edge only: the WWW-Authenticate header (DPoP algs="RS256"). */
     wwwAuthenticate?: string;
 }
 
