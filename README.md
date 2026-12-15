@@ -84,6 +84,38 @@ instance.payments.all(
 );
 ```
 
+## Keyless API access (workload identity + DPoP, preview)
+
+No key secret: the SDK gets a short-lived AWS identity token, exchanges it at
+`POST https://auth.razorpay.com/v3/token` for a 5-15 minute DPoP-bound credential,
+renews it at about two-thirds of its lifetime, and signs each request with an
+in-memory sender key (RS256 by default; never written to disk). Needs Node.js 16+.
+
+```js
+const { STSClient, GetWebIdentityTokenCommand } = require('@aws-sdk/client-sts') // your dependency, not the SDK's
+const sts = new STSClient({ region: process.env.AWS_REGION }) // regional STS endpoint
+
+const instance = new Razorpay({
+  auth: {
+    type: 'workload',
+    clientId: '<client id>',
+    mode: 'test',
+    scopes: ['orders_create', 'orders_read'],
+    source: 'aws',
+    // Called with audience https://auth.razorpay.com, RS256, 60 s, and the tag rzp_jkt=<sender key thumbprint>.
+    awsGetWebIdentityToken: async ({ audience, signingAlgorithm, durationSeconds, tags }) =>
+      (await sts.send(new GetWebIdentityTokenCommand({
+        Audience: [audience], SigningAlgorithm: signingAlgorithm, DurationSeconds: durationSeconds, Tags: tags
+      }))).WebIdentityToken
+  }
+})
+```
+
+The IAM role needs `sts:GetWebIdentityToken` and `sts:TagGetWebIdentityToken`, with outbound identity
+federation enabled for the account. Options: `accountId` (connected apps), `algorithm: 'ES256'`,
+`contentHashes: true` (adds `rzp_bh` / `rzp_qh` body and query hashes to each proof). `source` may also be
+a function returning the assertion; `'gcp'` and `'kubernetes'` are stubs.
+
 ## Supported Resources
 - [Account](documents/account.md)
 

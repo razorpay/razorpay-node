@@ -25,11 +25,44 @@ import iins from './types/iins'
 import documents from './types/documents'
 import disputes from './types/disputes'
 
+/**
+ * Keyless API access: workload identity + DPoP. The SDK gets a platform
+ * assertion, exchanges it at POST https://auth.razorpay.com/v3/token for a
+ * DPoP-bound temporary credential, caches and renews it, and signs each request.
+ */
+interface IWorkloadAuthConfig {
+    type: 'workload';
+    clientId: string;
+    mode: 'test' | 'live';
+    scopes?: string[];
+    /** Connected apps only: the merchant to act for. */
+    accountId?: string;
+    /** 'aws' (POC), 'gcp' / 'kubernetes' (stubs), or a function returning the assertion. */
+    source: 'aws' | 'gcp' | 'kubernetes' | ((ctx: { audience: string; jkt: string }) => Promise<string> | string);
+    /**
+     * Required for source 'aws': call STS GetWebIdentityToken, e.g. with @aws-sdk/client-sts
+     * GetWebIdentityTokenCommand({ Audience: [audience], SigningAlgorithm: signingAlgorithm,
+     * DurationSeconds: durationSeconds, Tags: tags }), and return WebIdentityToken.
+     */
+    awsGetWebIdentityToken?: (req: {
+        audience: string; signingAlgorithm: string; durationSeconds: number;
+        tags: { Key: string; Value: string }[];
+    }) => Promise<string | { WebIdentityToken?: string }>;
+    tokenPath?: string;
+    /** Sender key algorithm. Default RS256. */
+    algorithm?: 'RS256' | 'ES256';
+    /** Add rzp_bh / rzp_qh to every proof. Default false. */
+    contentHashes?: boolean;
+    exchangeUrl?: string;
+    apiUrl?: string;
+}
+
 interface IRazorpayConfig {
     key_id?: string;
     key_secret?: string;
     headers?: RazorpayHeaders;
     oauthToken?: string;
+    auth?: IWorkloadAuthConfig;
 }
 
 declare class Razorpay {
