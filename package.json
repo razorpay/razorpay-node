@@ -31,7 +31,10 @@
   ],
   "mocha": {
     "recursive": true,
-    "full-trace": true
+    "full-trace": true,
+    "ignore": [
+      "test/fixtures/**"
+    ]
   },
   "license": "MIT",
   "devDependencies": {
@@ -49,6 +52,14 @@
   },
   "dependencies": {
     "axios": "^1.18.1"
+  },
+  "peerDependencies": {
+    "@aws-sdk/client-sts": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@aws-sdk/client-sts": {
+      "optional": true
+    }
   },
   "overrides": {
     "js-yaml": "^4.1.1",

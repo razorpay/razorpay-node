@@ -1,0 +1,204 @@
+{
+  "thumbprint": [
+    {
+      "name": "rfc7638_section_3_1_rsa_example",
+      "thumbprint_input": "{\"e\":\"AQAB\",\"kty\":\"RSA\",\"n\":\"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw\"}",
+      "jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+    },
+    {
+      "name": "rsa_example_members_reordered_extras_ignored",
+      "thumbprint_input": "{\"e\":\"AQAB\",\"kty\":\"RSA\",\"n\":\"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw\"}",
+      "jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+    },
+    {
+      "name": "ec_p256_rfc7517_appendix_a1_public",
+      "thumbprint_input": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4\",\"y\":\"4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM\"}",
+      "jkt": "cn-I_WNMClehiVp51i_0VpOENW1upEerA8sEam5hn-s"
+    },
+    {
+      "name": "ec_p256_rfc9449_example_public",
+      "thumbprint_input": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"l8tFrhx-34tV3hRICRDY9zCkDlpBhF42UQUfWVAWBFs\",\"y\":\"9VE4jf_Ok_o64zbTTlcuNJajHmt6v9TDVrU0CdvGRDA\"}",
+      "jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
+    }
+  ],
+  "ath": [
+    {
+      "name": "rfc9449_section_7_1_example",
+      "ath": "fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo"
+    },
+    {
+      "name": "three_part_token_with_tilde",
+      "ath": "dBVfWsQj7Jt56axEWJ3uvKSyTzSwQ74EkEKadw-CbSU"
+    },
+    {
+      "name": "opaque_token",
+      "ath": "Ph3XNrElz_dL9c34G2IKY-s01LDMSKfd2ZCOJeyWRLY"
+    }
+  ],
+  "body_hash": [
+    {
+      "name": "empty_body",
+      "rzp_bh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "json_body",
+      "rzp_bh": "GpHOakYYUipSrrsCzNmVtakL5IBbFfuJUuGCyLXVthw"
+    },
+    {
+      "name": "json_body_with_spaces_is_different",
+      "rzp_bh": "FhAbzNtKxlQN6s-GQvu16XzwEQs_2LO9K-l0grhh06Y"
+    },
+    {
+      "name": "utf8_body",
+      "rzp_bh": "cp2tFzINKLEla_DkeWb8Wt_YtH7BIwuqkqKhoRj4Ua8"
+    },
+    {
+      "name": "form_body",
+      "rzp_bh": "ENOOARiRtbK6VktVH13tTO8feSDwGEXySuHi4b-mIb0"
+    },
+    {
+      "name": "binary_body_hex",
+      "rzp_bh": "RAEV_oKkqkdeHxg7E8SWBzchqoCYIMcY_TUby5PGqNU"
+    }
+  ],
+  "query_hash": [
+    {
+      "name": "no_query",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "simple",
+      "rzp_qh": "uTTfVxtJW_JXg3wWol-VBLGXarTVGDAjouHFlQyf9zQ"
+    },
+    {
+      "name": "order_matters",
+      "rzp_qh": "M8RwOj_6FFCVYLSBHa2Bf2ug1Xxt06-oeskP086oujo"
+    },
+    {
+      "name": "percent_encoding_kept_as_sent",
+      "rzp_qh": "euJGeprZVg9UfCYRA9g2hD_H_fBAjL2UZ_w9QvNNW6A"
+    },
+    {
+      "name": "lower_case_percent_encoding_is_different",
+      "rzp_qh": "cwpZZJaVuqhxU1hD27sodni7fNp6x4z57qAY7OQ23m0"
+    }
+  ],
+  "htu": [
+    {
+      "name": "plain",
+      "htu": "https://api.razorpay.com/v1/orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "upper_case_host_lowered",
+      "htu": "https://api.razorpay.com/v1/orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "upper_case_scheme_lowered",
+      "htu": "https://api.razorpay.com/v1/orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "default_port_443_dropped",
+      "htu": "https://api.razorpay.com/v1/orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "port_8443_kept",
+      "htu": "https://api.razorpay.com:8443/v1/orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "path_case_kept",
+      "htu": "https://api.razorpay.com/v1/Orders/order_Abc123",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "encoded_slash_kept",
+      "htu": "https://api.razorpay.com/v1/items/a%2Fb",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "trailing_slash_kept",
+      "htu": "https://api.razorpay.com/v1/orders/",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "dot_segments_kept",
+      "htu": "https://api.razorpay.com/v1/./orders",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "query_stripped",
+      "htu": "https://api.razorpay.com/v1/payments",
+      "raw_query": "count=10&skip=0",
+      "rzp_qh": "uTTfVxtJW_JXg3wWol-VBLGXarTVGDAjouHFlQyf9zQ"
+    },
+    {
+      "name": "fragment_stripped",
+      "htu": "https://api.razorpay.com/v1/payments",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "query_and_fragment_stripped",
+      "htu": "https://api.razorpay.com/v1/payments",
+      "raw_query": "q=a%2Fb",
+      "rzp_qh": "SGqlwpKwzkUfCoUvKk2dnCh3Pegk9RQeXfYebyXbI64"
+    },
+    {
+      "name": "empty_query_marker",
+      "htu": "https://api.razorpay.com/v1/payments",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    },
+    {
+      "name": "empty_path_becomes_slash",
+      "htu": "https://api.razorpay.com/",
+      "raw_query": "",
+      "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+    }
+  ],
+  "htu_parts": [
+    {
+      "name": "parts_upper_host_443",
+      "htu": "https://auth.razorpay.com/token"
+    },
+    {
+      "name": "parts_8443",
+      "htu": "https://auth.razorpay.com:8443/token"
+    },
+    {
+      "name": "parts_path_with_query_cut",
+      "htu": "https://api.razorpay.com/v1/orders"
+    }
+  ],
+  "signing_input": [
+    {
+      "name": "rs256_resource_get",
+      "header_json": "{\"typ\":\"dpop+jwt\",\"alg\":\"RS256\",\"jwk\":{\"e\":\"AQAB\",\"kty\":\"RSA\",\"n\":\"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw\"}}",
+      "payload_json": "{\"htm\":\"GET\",\"htu\":\"https://api.razorpay.com/v1/orders\",\"iat\":1765432100,\"jti\":\"AAECAwQFBgcICQoLDA0ODw\",\"ath\":\"fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo\",\"rzp_bh\":\"47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\",\"rzp_qh\":\"47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\"}",
+      "header_b64": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IlJTMjU2IiwiandrIjp7ImUiOiJBUUFCIiwia3R5IjoiUlNBIiwibiI6IjB2eDdhZ29lYkdjUVN1dVBpTEpYWnB0TjlubmRyUW1iWEVwczJhaUFGYldoTTc4TGhXeDRjYmJmQUF0VlQ4Nnp3dTFSSzdhUEZGeHVoRFIxTDZ0U29jX0JKRUNQZWJXS1JYakJaQ2lGVjRuM29rbmpoTXN0bjY0dFpfMlctNUpzR1k0SGM1bjl5QlhBcndsOTNscXQ3X1JONXc2Q2YwaDRReVE1di02NVlHalFSMF9GRFcyUXZ6cVkzNjhRUU1pY0F0YVNxenM4S0paZ25ZYjljN2QwemdkQVpIenU2cU1RdlJMNWhhanJuMW45MUNiT3BiSVNEMDhxTkx5cmRrdC1iRlRXaEFJNHZNUUZoNldlWnUwZk00bEZkMk5jUndyM1hQa3NJTkhhUS1HX3hCbmlJcWJ3MExzMWpGNDQtY3NGQ3VyLWtFZ1U4YXdhcEp6S25xREtndyJ9fQ",
+      "payload_b64": "eyJodG0iOiJHRVQiLCJodHUiOiJodHRwczovL2FwaS5yYXpvcnBheS5jb20vdjEvb3JkZXJzIiwiaWF0IjoxNzY1NDMyMTAwLCJqdGkiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R3IiwiYXRoIjoiZlVIeU8ycjJaM0RaNTNFc05yV0JiMHhXWG9hTnk1OUlpS0NBcWtzbVFFbyIsInJ6cF9iaCI6IjQ3REVRcGo4SEJTYS1fVEltVy01SkNldVFlUmttNU5NcEpXWkczaFN1RlUiLCJyenBfcWgiOiI0N0RFUXBqOEhCU2EtX1RJbVctNUpDZXVRZVJrbTVOTXBKV1pHM2hTdUZVIn0",
+      "signing_input": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IlJTMjU2IiwiandrIjp7ImUiOiJBUUFCIiwia3R5IjoiUlNBIiwibiI6IjB2eDdhZ29lYkdjUVN1dVBpTEpYWnB0TjlubmRyUW1iWEVwczJhaUFGYldoTTc4TGhXeDRjYmJmQUF0VlQ4Nnp3dTFSSzdhUEZGeHVoRFIxTDZ0U29jX0JKRUNQZWJXS1JYakJaQ2lGVjRuM29rbmpoTXN0bjY0dFpfMlctNUpzR1k0SGM1bjl5QlhBcndsOTNscXQ3X1JONXc2Q2YwaDRReVE1di02NVlHalFSMF9GRFcyUXZ6cVkzNjhRUU1pY0F0YVNxenM4S0paZ25ZYjljN2QwemdkQVpIenU2cU1RdlJMNWhhanJuMW45MUNiT3BiSVNEMDhxTkx5cmRrdC1iRlRXaEFJNHZNUUZoNldlWnUwZk00bEZkMk5jUndyM1hQa3NJTkhhUS1HX3hCbmlJcWJ3MExzMWpGNDQtY3NGQ3VyLWtFZ1U4YXdhcEp6S25xREtndyJ9fQ.eyJodG0iOiJHRVQiLCJodHUiOiJodHRwczovL2FwaS5yYXpvcnBheS5jb20vdjEvb3JkZXJzIiwiaWF0IjoxNzY1NDMyMTAwLCJqdGkiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R3IiwiYXRoIjoiZlVIeU8ycjJaM0RaNTNFc05yV0JiMHhXWG9hTnk1OUlpS0NBcWtzbVFFbyIsInJ6cF9iaCI6IjQ3REVRcGo4SEJTYS1fVEltVy01SkNldVFlUmttNU5NcEpXWkczaFN1RlUiLCJyenBfcWgiOiI0N0RFUXBqOEhCU2EtX1RJbVctNUpDZXVRZVJrbTVOTXBKV1pHM2hTdUZVIn0"
+    },
+    {
+      "name": "rs256_token_request_no_ath_no_content_hashes",
+      "header_json": "{\"typ\":\"dpop+jwt\",\"alg\":\"RS256\",\"jwk\":{\"e\":\"AQAB\",\"kty\":\"RSA\",\"n\":\"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw\"}}",
+      "payload_json": "{\"htm\":\"POST\",\"htu\":\"https://auth.razorpay.com/token\",\"iat\":1765432100,\"jti\":\"_____________________w\"}",
+      "header_b64": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IlJTMjU2IiwiandrIjp7ImUiOiJBUUFCIiwia3R5IjoiUlNBIiwibiI6IjB2eDdhZ29lYkdjUVN1dVBpTEpYWnB0TjlubmRyUW1iWEVwczJhaUFGYldoTTc4TGhXeDRjYmJmQUF0VlQ4Nnp3dTFSSzdhUEZGeHVoRFIxTDZ0U29jX0JKRUNQZWJXS1JYakJaQ2lGVjRuM29rbmpoTXN0bjY0dFpfMlctNUpzR1k0SGM1bjl5QlhBcndsOTNscXQ3X1JONXc2Q2YwaDRReVE1di02NVlHalFSMF9GRFcyUXZ6cVkzNjhRUU1pY0F0YVNxenM4S0paZ25ZYjljN2QwemdkQVpIenU2cU1RdlJMNWhhanJuMW45MUNiT3BiSVNEMDhxTkx5cmRrdC1iRlRXaEFJNHZNUUZoNldlWnUwZk00bEZkMk5jUndyM1hQa3NJTkhhUS1HX3hCbmlJcWJ3MExzMWpGNDQtY3NGQ3VyLWtFZ1U4YXdhcEp6S25xREtndyJ9fQ",
+      "payload_b64": "eyJodG0iOiJQT1NUIiwiaHR1IjoiaHR0cHM6Ly9hdXRoLnJhem9ycGF5LmNvbS90b2tlbiIsImlhdCI6MTc2NTQzMjEwMCwianRpIjoiX19fX19fX19fX19fX19fX19fX19fdyJ9",
+      "signing_input": "eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IlJTMjU2IiwiandrIjp7ImUiOiJBUUFCIiwia3R5IjoiUlNBIiwibiI6IjB2eDdhZ29lYkdjUVN1dVBpTEpYWnB0TjlubmRyUW1iWEVwczJhaUFGYldoTTc4TGhXeDRjYmJmQUF0VlQ4Nnp3dTFSSzdhUEZGeHVoRFIxTDZ0U29jX0JKRUNQZWJXS1JYakJaQ2lGVjRuM29rbmpoTXN0bjY0dFpfMlctNUpzR1k0SGM1bjl5QlhBcndsOTNscXQ3X1JONXc2Q2YwaDRReVE1di02NVlHalFSMF9GRFcyUXZ6cVkzNjhRUU1pY0F0YVNxenM4S0paZ25ZYjljN2QwemdkQVpIenU2cU1RdlJMNWhhanJuMW45MUNiT3BiSVNEMDhxTkx5cmRrdC1iRlRXaEFJNHZNUUZoNldlWnUwZk00bEZkMk5jUndyM1hQa3NJTkhhUS1HX3hCbmlJcWJ3MExzMWpGNDQtY3NGQ3VyLWtFZ1U4YXdhcEp6S25xREtndyJ9fQ.eyJodG0iOiJQT1NUIiwiaHR1IjoiaHR0cHM6Ly9hdXRoLnJhem9ycGF5LmNvbS90b2tlbiIsImlhdCI6MTc2NTQzMjEwMCwianRpIjoiX19fX19fX19fX19fX19fX19fX19fdyJ9"
+    }
+  ]
+}

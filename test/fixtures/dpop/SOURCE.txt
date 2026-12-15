@@ -1,0 +1,8 @@
+Copied byte-identical from ~/keyless-pip/spec/dpop/ (shared DPoP vectors, spec/dpop-profile.md).
+Copied: 2026-12-15 (RS256 is the only proof algorithm; two ES256 refusal cases). Do not edit here; re-copy and re-run tests when the source changes.
+reference.mjs has the content-hash option (D2) off by default; the verdict runner turns it on as the vectors expect.
+
+sha256:
+5c29db44e06b98ee955e9fc2639e464ab7245fcb24282898f241fd23d1414f72  inputs.json
+c68382dc2ee6c0359a608d8bdc0be7ad8d63116b2790175cab4fa76d91d6699f  expected.json
+05426ec85b25663e43ef9b5d27a0bb98a7f7aa38e8bca5df6b4c73e96bf2d8b3  reference.mjs

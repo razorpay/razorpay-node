@@ -1,0 +1,191 @@
+{
+  "thumbprint": [
+    {
+      "name": "rfc7638_section_3_1_rsa_example",
+      "jwk": {
+        "kty": "RSA",
+        "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw",
+        "e": "AQAB",
+        "alg": "RS256",
+        "kid": "2011-04-29"
+      },
+      "known_jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+    },
+    {
+      "name": "rsa_example_members_reordered_extras_ignored",
+      "jwk": {
+        "use": "sig",
+        "e": "AQAB",
+        "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw",
+        "kty": "RSA"
+      },
+      "known_jkt": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+    },
+    {
+      "name": "ec_p256_rfc7517_appendix_a1_public",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+        "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+        "use": "enc",
+        "kid": "1"
+      }
+    },
+    {
+      "name": "ec_p256_rfc9449_example_public",
+      "jwk": {
+        "y": "9VE4jf_Ok_o64zbTTlcuNJajHmt6v9TDVrU0CdvGRDA",
+        "x": "l8tFrhx-34tV3hRICRDY9zCkDlpBhF42UQUfWVAWBFs",
+        "crv": "P-256",
+        "kty": "EC"
+      },
+      "known_jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"
+    }
+  ],
+  "ath": [
+    {
+      "name": "rfc9449_section_7_1_example",
+      "access_token": "Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU",
+      "known_ath": "fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo"
+    },
+    { "name": "three_part_token_with_tilde", "access_token": "part-one.part~two.part_three" },
+    { "name": "opaque_token", "access_token": "at.example.0123456789" }
+  ],
+  "body_hash": [
+    { "name": "empty_body", "body": "", "known_rzp_bh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU" },
+    { "name": "json_body", "body": "{\"amount\":50000,\"currency\":\"INR\",\"receipt\":\"r-1\"}" },
+    { "name": "json_body_with_spaces_is_different", "body": "{\"amount\": 50000, \"currency\": \"INR\", \"receipt\": \"r-1\"}" },
+    { "name": "utf8_body", "body": "{\"notes\":{\"reason\":\"रिफंड ✓\"}}" },
+    { "name": "form_body", "body": "amount=50000&currency=INR" },
+    { "name": "binary_body_hex", "body_hex": "00ff10e2809c0a0d" }
+  ],
+  "query_hash": [
+    { "name": "no_query", "query": "", "known_rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU" },
+    { "name": "simple", "query": "count=10&skip=0" },
+    { "name": "order_matters", "query": "skip=0&count=10" },
+    { "name": "percent_encoding_kept_as_sent", "query": "q=a%2Fb&from=1765000000" },
+    { "name": "lower_case_percent_encoding_is_different", "query": "q=a%2fb&from=1765000000" }
+  ],
+  "htu": [
+    { "name": "plain", "url": "https://api.razorpay.com/v1/orders" },
+    { "name": "upper_case_host_lowered", "url": "https://API.Razorpay.COM/v1/orders" },
+    { "name": "upper_case_scheme_lowered", "url": "HTTPS://api.razorpay.com/v1/orders" },
+    { "name": "default_port_443_dropped", "url": "https://api.razorpay.com:443/v1/orders" },
+    { "name": "port_8443_kept", "url": "https://api.razorpay.com:8443/v1/orders" },
+    { "name": "path_case_kept", "url": "https://api.razorpay.com/v1/Orders/order_Abc123" },
+    { "name": "encoded_slash_kept", "url": "https://api.razorpay.com/v1/items/a%2Fb" },
+    { "name": "trailing_slash_kept", "url": "https://api.razorpay.com/v1/orders/" },
+    { "name": "dot_segments_kept", "url": "https://api.razorpay.com/v1/./orders" },
+    { "name": "query_stripped", "url": "https://api.razorpay.com/v1/payments?count=10&skip=0" },
+    { "name": "fragment_stripped", "url": "https://api.razorpay.com/v1/payments#frag" },
+    { "name": "query_and_fragment_stripped", "url": "https://API.razorpay.com:443/v1/payments?q=a%2Fb#x?y" },
+    { "name": "empty_query_marker", "url": "https://api.razorpay.com/v1/payments?" },
+    { "name": "empty_path_becomes_slash", "url": "https://api.razorpay.com" }
+  ],
+  "htu_parts": [
+    { "name": "parts_upper_host_443", "scheme": "https", "host": "Auth.Razorpay.com:443", "path": "/token" },
+    { "name": "parts_8443", "scheme": "https", "host": "auth.razorpay.com:8443", "path": "/token" },
+    { "name": "parts_path_with_query_cut", "scheme": "https", "host": "api.razorpay.com", "path": "/v1/orders?x=1#f" }
+  ],
+  "signing_input": [
+    {
+      "name": "rs256_resource_get",
+      "alg": "RS256",
+      "jwk": {
+        "kty": "RSA",
+        "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw",
+        "e": "AQAB",
+        "kid": "ignored-not-in-header"
+      },
+      "claims": {
+        "rzp_qh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "jti": "AAECAwQFBgcICQoLDA0ODw",
+        "htu": "https://api.razorpay.com/v1/orders",
+        "htm": "GET",
+        "iat": 1765432100,
+        "rzp_bh": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "ath": "fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo"
+      }
+    },
+    {
+      "name": "rs256_token_request_no_ath_no_content_hashes",
+      "alg": "RS256",
+      "jwk": {
+        "e": "AQAB",
+        "kty": "RSA",
+        "n": "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw"
+      },
+      "claims": {
+        "iat": 1765432100,
+        "htm": "POST",
+        "htu": "https://auth.razorpay.com/token",
+        "jti": "_____________________w"
+      }
+    }
+  ],
+  "verdict": {
+    "now": 1765432100,
+    "access_token": "at.example.0123456789",
+    "default_request": { "method": "GET", "url": "https://api.razorpay.com/v1/orders?count=10", "body": "" },
+    "algs": ["RS256"],
+    "post_request": {
+      "method": "POST",
+      "url": "https://api.razorpay.com/v1/orders",
+      "body": "{\"amount\":50000,\"currency\":\"INR\",\"receipt\":\"r-1\"}"
+    },
+    "cases": [
+      { "name": "valid_get", "algs": ["RS256"], "want": { "ok": true } },
+      { "name": "valid_post_with_body", "algs": ["RS256"], "request": "post", "want": { "ok": true } },
+      { "name": "valid_get_upper_host_443_in_request", "algs": ["RS256"], "request": { "method": "GET", "url": "https://API.Razorpay.com:443/v1/orders", "body": "" }, "want": { "ok": true } },
+      { "name": "valid_iat_minus_60_boundary", "algs": ["RS256"], "sign": { "iat_offset": -60 }, "want": { "ok": true } },
+      { "name": "valid_iat_plus_60_boundary", "algs": ["RS256"], "sign": { "iat_offset": 60 }, "want": { "ok": true } },
+      { "name": "valid_token_request_no_ath", "algs": ["RS256"], "request": { "method": "POST", "url": "https://auth.razorpay.com/token", "body": "grant_type=client_credentials" }, "resource": false, "want": { "ok": true } },
+
+      { "name": "c1_no_dpop_header", "algs": ["RS256"], "deliver": "none", "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_two_dpop_headers", "algs": ["RS256"], "deliver": "twice", "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_two_parts_only", "algs": ["RS256"], "deliver": "drop_signature_part", "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_typ_jwt", "algs": ["RS256"], "sign": { "header": { "typ": "JWT" } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_typ_missing", "algs": ["RS256"], "sign": { "header": { "typ": null } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_alg_hs256", "algs": ["RS256"], "sign": { "header": { "alg": "HS256" }, "signature": "random32" }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_alg_none", "algs": ["RS256"], "sign": { "header": { "alg": "none" }, "signature": "empty" }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_alg_es384", "algs": ["RS256"], "sign": { "header": { "alg": "ES384" } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_jwk_has_private_d", "algs": ["RS256"], "sign": { "jwk_add_private_d": true }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_jwk_missing", "algs": ["RS256"], "sign": { "header": { "jwk": null } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_jwk_kty_does_not_match_alg", "algs": ["RS256"], "sign": { "jwk_from_other_kty": true }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_jti_wrong_length", "algs": ["RS256"], "sign": { "claims": { "jti": "AAECAwQFBgcICQoLDA0O" } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_alg_es256_refused", "algs": ["ES256"], "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_alg_es256_der_signature_refused", "algs": ["ES256"], "sign": { "signature": "der" }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+      { "name": "c1_iat_not_integer", "algs": ["RS256"], "sign": { "claims": { "iat": "1765432100" } }, "want": { "ok": false, "check": 1, "reason": "dpop_malformed" } },
+
+      { "name": "c2_signature_byte_flipped", "algs": ["RS256"], "sign": { "signature": "flip" }, "want": { "ok": false, "check": 2, "reason": "dpop_invalid_signature" } },
+      { "name": "c2_signed_by_other_key", "algs": ["RS256"], "sign": { "other_key_signs": true }, "want": { "ok": false, "check": 2, "reason": "dpop_invalid_signature" } },
+      { "name": "c2_payload_changed_after_signing", "algs": ["RS256"], "deliver": "swap_payload_htm_post", "want": { "ok": false, "check": 2, "reason": "dpop_invalid_signature" } },
+
+      { "name": "c3_htm_mismatch", "algs": ["RS256"], "verify": { "method": "DELETE" }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htm_lower_case", "algs": ["RS256"], "sign": { "claims": { "htm": "get" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htu_host_mismatch", "algs": ["RS256"], "sign": { "claims": { "htu": "https://evil.example.com/v1/orders" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htu_path_mismatch", "algs": ["RS256"], "sign": { "claims": { "htu": "https://api.razorpay.com/v1/payments" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htu_trailing_slash_differs", "algs": ["RS256"], "sign": { "claims": { "htu": "https://api.razorpay.com/v1/orders/" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htu_includes_query", "algs": ["RS256"], "sign": { "claims": { "htu": "https://api.razorpay.com/v1/orders?count=10" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_htu_not_normalised_in_proof", "algs": ["RS256"], "sign": { "claims": { "htu": "https://API.razorpay.com:443/v1/orders" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+      { "name": "c3_wins_over_c4_when_both_wrong", "algs": ["RS256"], "sign": { "iat_offset": -3600, "claims": { "htu": "https://api.razorpay.com/v1/payments" } }, "want": { "ok": false, "check": 3, "reason": "dpop_htm_htu_mismatch" } },
+
+      { "name": "c4_iat_61s_old", "algs": ["RS256"], "sign": { "iat_offset": -61 }, "want": { "ok": false, "check": 4, "reason": "dpop_clock_skew" } },
+      { "name": "c4_iat_61s_in_future", "algs": ["RS256"], "sign": { "iat_offset": 61 }, "want": { "ok": false, "check": 4, "reason": "dpop_clock_skew" } },
+
+      { "name": "c5_ath_for_other_token", "algs": ["RS256"], "verify": { "access_token": "at.example.other" }, "want": { "ok": false, "check": 5, "reason": "dpop_binding_mismatch" } },
+      { "name": "c5_ath_missing_on_resource_request", "algs": ["RS256"], "sign": { "claims": { "ath": null } }, "want": { "ok": false, "check": 5, "reason": "dpop_binding_mismatch" } },
+      { "name": "c5_cnf_jkt_of_other_key", "algs": ["RS256"], "verify": { "cnf": "other" }, "want": { "ok": false, "check": 5, "reason": "dpop_binding_mismatch" } },
+
+      { "name": "c6_rzp_bh_mismatch", "algs": ["RS256"], "request": "post", "verify": { "body": "{\"amount\":1,\"currency\":\"INR\",\"receipt\":\"r-1\"}" }, "want": { "ok": false, "check": 6, "reason": "dpop_content_mismatch" } },
+      { "name": "c6_rzp_bh_missing_on_resource_request", "algs": ["RS256"], "request": "post", "sign": { "claims": { "rzp_bh": null } }, "want": { "ok": false, "check": 6, "reason": "dpop_content_mismatch" } },
+      { "name": "c6_rzp_qh_mismatch", "algs": ["RS256"], "verify": { "url": "https://api.razorpay.com/v1/orders?count=100" }, "want": { "ok": false, "check": 6, "reason": "dpop_content_mismatch" } },
+      { "name": "c6_rzp_qh_query_added", "algs": ["RS256"], "request": "post", "verify": { "url": "https://api.razorpay.com/v1/orders?x=1" }, "want": { "ok": false, "check": 6, "reason": "dpop_content_mismatch" } },
+
+      { "name": "c7_post_jti_replayed", "algs": ["RS256"], "request": "post", "replay": true, "want": { "ok": false, "check": 7, "reason": "dpop_replay" } },
+      { "name": "c7_post_jti_reused_after_121s_allowed", "algs": ["RS256"], "request": "post", "replay": true, "replay_after_s": 121, "resign_iat": true, "want": { "ok": true } },
+      { "name": "c7_get_replay_allowed", "algs": ["RS256"], "replay": true, "want": { "ok": true } }
+    ]
+  }
+}
