@@ -216,5 +216,39 @@ describe('Razorpay Utils', () => {
       /must not contain the '\|' delimiter/,
       "A '|' in a bound field must throw"
     );
+
+    // Payment-link reference_id / status are also delimiter-checked.
+    assert.throws(
+      () => validatePaymentVerification(
+        {
+          payment_link_id: 'plink_IH3cNucfVEgV68',
+          payment_link_reference_id: 'ref|evil',
+          payment_link_status: 'paid',
+          payment_id: 'pay_IH3d0ara9bSsjQ'
+        }, 'sig', secret
+      ),
+      /must not contain the '\|' delimiter/,
+      "A '|' in payment_link_reference_id must throw"
+    );
+  })
+
+  it('validateWebhookSignature accepts a Buffer secret', () => {
+
+    const crypto   = require('crypto'),
+          respBody = '{"a":1,"b":2,"c":{"d":3}}',
+          secret   = Buffer.from('123456', 'utf8'),
+          correctSignature = crypto.createHmac('sha256', secret).update(respBody).digest('hex');
+
+    assert.strictEqual(
+      validateWebhookSignature(respBody, correctSignature, secret),
+      true,
+      'A Buffer secret (accepted by createHmac) must still verify'
+    );
+
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, Buffer.alloc(0)),
+      /webhook secret is required/,
+      'An empty Buffer secret must fail closed'
+    );
   })
 })
