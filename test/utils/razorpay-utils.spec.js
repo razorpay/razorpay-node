@@ -159,4 +159,62 @@ describe('Razorpay Utils', () => {
         'Validates payment'
       );
   })
+
+  it('validateWebhookSignature fails closed on an empty secret', () => {
+
+    const respBody = '{"a":1,"b":2,"c":{"d":3}}';
+
+    // An attacker who knows the body can compute the HMAC under the (public)
+    // empty key. The SDK must refuse to verify rather than accept the forgery.
+    const crypto = require('crypto');
+    const forgedSignature = crypto.createHmac('sha256', '')
+                                  .update(respBody)
+                                  .digest('hex');
+
+    assert.throws(
+      () => validateWebhookSignature(respBody, forgedSignature, ''),
+      /webhook secret is required/,
+      'Empty secret must throw, never return true'
+    );
+
+    // A non-string secret is treated the same way (fail closed).
+    assert.throws(
+      () => validateWebhookSignature(respBody, forgedSignature, null),
+      /webhook secret is required/,
+      'Null secret must throw'
+    );
+  })
+
+  it('validateWebhookSignature returns false for a wrong-length signature', () => {
+
+    const respBody = '{"a":1,"b":2,"c":{"d":3}}',
+          secret   = '123456';
+
+    assert.strictEqual(
+      validateWebhookSignature(respBody, 'short', secret),
+      false,
+      'A wrong-length signature is invalid, not an error'
+    );
+  })
+
+  it('validatePaymentVerification binds required fields', () => {
+
+    const secret = 'EnLs21M47BllR3X8PSFtjtbd';
+
+    // payment_id missing -> must reject rather than sign an "undefined" payload.
+    assert.throws(
+      () => validatePaymentVerification({ order_id: 'order_IEIaMR65cu6nz3' }, 'sig', secret),
+      /payment_id is required/,
+      'Missing payment_id must throw'
+    );
+
+    // A field containing the '|' delimiter must be rejected.
+    assert.throws(
+      () => validatePaymentVerification(
+        { order_id: 'order_x|order_y', payment_id: 'pay_IH4NVgf4Dreq1l' }, 'sig', secret
+      ),
+      /must not contain the '\|' delimiter/,
+      "A '|' in a bound field must throw"
+    );
+  })
 })
