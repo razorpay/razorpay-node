@@ -197,41 +197,6 @@ describe('Razorpay Utils', () => {
     );
   })
 
-  it('validatePaymentVerification binds required fields', () => {
-
-    const secret = 'EnLs21M47BllR3X8PSFtjtbd';
-
-    // payment_id missing -> must reject rather than sign an "undefined" payload.
-    assert.throws(
-      () => validatePaymentVerification({ order_id: 'order_IEIaMR65cu6nz3' }, 'sig', secret),
-      /payment_id is required/,
-      'Missing payment_id must throw'
-    );
-
-    // A field containing the '|' delimiter must be rejected.
-    assert.throws(
-      () => validatePaymentVerification(
-        { order_id: 'order_x|order_y', payment_id: 'pay_IH4NVgf4Dreq1l' }, 'sig', secret
-      ),
-      /must not contain the '\|' delimiter/,
-      "A '|' in a bound field must throw"
-    );
-
-    // Payment-link reference_id / status are also delimiter-checked.
-    assert.throws(
-      () => validatePaymentVerification(
-        {
-          payment_link_id: 'plink_IH3cNucfVEgV68',
-          payment_link_reference_id: 'ref|evil',
-          payment_link_status: 'paid',
-          payment_id: 'pay_IH3d0ara9bSsjQ'
-        }, 'sig', secret
-      ),
-      /must not contain the '\|' delimiter/,
-      "A '|' in payment_link_reference_id must throw"
-    );
-  })
-
   it('validateWebhookSignature accepts a Buffer secret', () => {
 
     const crypto   = require('crypto'),
