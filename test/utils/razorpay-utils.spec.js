@@ -159,4 +159,74 @@ describe('Razorpay Utils', () => {
         'Validates payment'
       );
   })
+
+  it('validateWebhookSignature fails closed on an empty secret', () => {
+
+    const respBody = '{"a":1,"b":2,"c":{"d":3}}';
+
+    // An attacker who knows the body can compute the HMAC under the (public)
+    // empty key. The SDK must refuse to verify rather than accept the forgery.
+    const crypto = require('crypto');
+    const forgedSignature = crypto.createHmac('sha256', '')
+                                  .update(respBody)
+                                  .digest('hex');
+
+    assert.throws(
+      () => validateWebhookSignature(respBody, forgedSignature, ''),
+      /webhook secret is required/,
+      'Empty secret must throw, never return true'
+    );
+
+    // A non-string secret is treated the same way (fail closed).
+    assert.throws(
+      () => validateWebhookSignature(respBody, forgedSignature, null),
+      /webhook secret is required/,
+      'Null secret must throw'
+    );
+  })
+
+  it('validateWebhookSignature returns false for a wrong-length signature', () => {
+
+    const respBody = '{"a":1,"b":2,"c":{"d":3}}',
+          secret   = '123456';
+
+    assert.strictEqual(
+      validateWebhookSignature(respBody, 'short', secret),
+      false,
+      'A wrong-length signature is invalid, not an error'
+    );
+  })
+
+  it('validateWebhookSignature accepts a Buffer secret', () => {
+
+    const crypto   = require('crypto'),
+          respBody = '{"a":1,"b":2,"c":{"d":3}}',
+          secret   = Buffer.from('123456', 'utf8'),
+          correctSignature = crypto.createHmac('sha256', secret).update(respBody).digest('hex');
+
+    assert.strictEqual(
+      validateWebhookSignature(respBody, correctSignature, secret),
+      true,
+      'A Buffer secret (accepted by createHmac) must still verify'
+    );
+
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, Buffer.alloc(0)),
+      /webhook secret is required/,
+      'An empty Buffer secret must fail closed'
+    );
+
+    // ArrayBuffer / DataView expose byteLength (not length); an empty one must
+    // still fail closed instead of signing with a zero-length key.
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, new ArrayBuffer(0)),
+      /webhook secret is required/,
+      'An empty ArrayBuffer secret must fail closed'
+    );
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, new DataView(new ArrayBuffer(0))),
+      /webhook secret is required/,
+      'An empty DataView secret must fail closed'
+    );
+  })
 })
