@@ -215,5 +215,18 @@ describe('Razorpay Utils', () => {
       /webhook secret is required/,
       'An empty Buffer secret must fail closed'
     );
+
+    // ArrayBuffer / DataView expose byteLength (not length); an empty one must
+    // still fail closed instead of signing with a zero-length key.
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, new ArrayBuffer(0)),
+      /webhook secret is required/,
+      'An empty ArrayBuffer secret must fail closed'
+    );
+    assert.throws(
+      () => validateWebhookSignature(respBody, correctSignature, new DataView(new ArrayBuffer(0))),
+      /webhook secret is required/,
+      'An empty DataView secret must fail closed'
+    );
   })
 })
