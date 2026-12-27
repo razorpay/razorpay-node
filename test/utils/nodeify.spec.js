@@ -35,4 +35,20 @@ describe('Nodeify should invoke the callback', () => {
       done()
     })
   })
+
+  it('A throwing callback is invoked once', (done) => {
+    let data = 'some success data'
+    let calls = 0
+
+    const returned = nodeify(fakeCall(data, true), (err, response) => {
+      calls += 1
+      throw new Error('callback failure')
+    })
+
+    returned.catch((error) => {
+      assert.equal(calls, 1, 'Callback is invoked once')
+      assert.equal(error.message, 'callback failure', 'The callback error propagates')
+      done()
+    })
+  })
 })
